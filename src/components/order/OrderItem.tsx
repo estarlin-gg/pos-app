@@ -1,6 +1,7 @@
 import { FaRegTrashAlt } from "react-icons/fa";
 import { Button } from "../Button";
-import { useOrderContext } from "../../context/OrdersProvider";
+import { useOrdersStore } from "../../stores/orders.store";
+import { ProductImage } from "../products/ProductImage";
 
 interface CartItemProps {
   name: string;
@@ -17,17 +18,15 @@ export const OrderItem = ({
   imageUrl,
   id,
 }: CartItemProps) => {
-  const { DeleteOrderItem } = useOrderContext();
+  const deleteOrderItem = useOrdersStore((s) => s.deleteOrderItem);
 
   return (
     <div className="flex border items-center justify-between p-3 bg-white rounded-lg shadow">
       <div className="flex items-center space-x-4">
-        <img
+        <ProductImage
           src={imageUrl}
           alt={name}
-          width={68}
-          height={68}
-          className="rounded-md max-w-[68px] aspect-square"
+          className="w-[68px] h-[68px] rounded-md aspect-square"
         />
         <div className="max-w-[180px]">
           <h4 className="font-medium text-ellipsis overflow-hidden whitespace-nowrap text-gray-900 capitalize ">
@@ -40,7 +39,7 @@ export const OrderItem = ({
       </div>
       <Button
         onClick={() => {
-          DeleteOrderItem(id);
+          deleteOrderItem(id);
         }}
         classes="p-2 text-gray-400 hover:text-gray-500"
       >

@@ -1,29 +1,43 @@
 import { Input } from "./Input";
-import { useProducts } from "../../hooks/useProducts";
 import { Button } from "../Button";
 import { useForm } from "react-hook-form";
-import { IProduct } from "../../models";
-import { useProductsContext } from "../../context/ProductsProvider";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useProductsStore } from "../../stores/products.store";
 import { Modal } from "../Modal";
+import {
+  productFormSchema,
+  type ProductFormInput,
+  type ProductFormValues,
+} from "../../schemas/product.schema";
 
 export const FormProduct = () => {
-  const { HandleFileChange, CreateProduct, EditProduct } = useProducts();
-  const { editedProduct, CloseModal } = useProductsContext();
-  const { categories } = useProductsContext();
-  const { register, handleSubmit } = useForm<IProduct>({
-    defaultValues: editedProduct || {
-      name: "",
-      price: 0,
-      category: "",
-      image: "",
-    },
+  const editedProduct = useProductsStore((s) => s.editedProduct);
+  const categories = useProductsStore((s) => s.categories);
+  const setFile = useProductsStore((s) => s.setFile);
+  const closeModal = useProductsStore((s) => s.closeModal);
+  const createProduct = useProductsStore((s) => s.createProduct);
+  const editProduct = useProductsStore((s) => s.editProduct);
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<ProductFormInput, unknown, ProductFormValues>({
+    resolver: zodResolver(productFormSchema),
+    defaultValues: editedProduct
+      ? {
+          name: editedProduct.name,
+          price: editedProduct.price,
+          category: editedProduct.category,
+        }
+      : { name: "", price: 0, category: "" },
   });
 
-  const onSubmit = (data: IProduct) => {
-    if (editedProduct && editedProduct.id) {
-      EditProduct(data, editedProduct.id);
+  const onSubmit = (data: ProductFormValues) => {
+    if (editedProduct?.id) {
+      editProduct(data, editedProduct.id);
     } else {
-      CreateProduct(data);
+      createProduct(data);
     }
   };
 
@@ -35,12 +49,14 @@ export const FormProduct = () => {
             Product Name:
           </label>
           <Input
-            defaultValue={editedProduct?.name || ""}
             id="name"
-            {...register("name", { required: true, maxLength: 40 })}
+            {...register("name")}
             type="text"
             classes="input-bordered border-2 w-full outline-2"
           />
+          {errors.name && (
+            <span className="text-red-500 text-sm">{errors.name.message}</span>
+          )}
         </div>
 
         <div className="space-y-4">
@@ -48,12 +64,14 @@ export const FormProduct = () => {
             Product Price:
           </label>
           <Input
-            defaultValue={editedProduct?.price || ""}
             id="price"
-            {...register("price", { required: true })}
+            {...register("price")}
             type="number"
             classes="input-bordered border-2 w-full outline-2"
           />
+          {errors.price && (
+            <span className="text-red-500 text-sm">{errors.price.message}</span>
+          )}
         </div>
 
         <div className="space-y-4">
@@ -61,9 +79,8 @@ export const FormProduct = () => {
             Category:
           </label>
           <select
-            defaultValue={editedProduct?.category || ""}
             className="select select-bordered border-2 w-full capitalize"
-            {...register("category", { required: false })}
+            {...register("category")}
           >
             <option value="" disabled>
               Select a category
@@ -74,6 +91,11 @@ export const FormProduct = () => {
               </option>
             ))}
           </select>
+          {errors.category && (
+            <span className="text-red-500 text-sm">
+              {errors.category.message}
+            </span>
+          )}
         </div>
 
         <div className="space-y-4">
@@ -83,7 +105,7 @@ export const FormProduct = () => {
           <input
             id="image"
             type="file"
-            onChange={HandleFileChange}
+            onChange={(e) => setFile(e.target.files?.[0] ?? null)}
             className="file-input file-input-bordered w-full border-2"
           />
         </div>
@@ -93,7 +115,7 @@ export const FormProduct = () => {
             classes="btn btn-primary"
             text={editedProduct?.id ? "Save" : "Create"}
           />
-          <Button classes="btn btn-error" text="Cancel" onClick={CloseModal} />
+          <Button classes="btn btn-error" text="Cancel" onClick={closeModal} />
         </div>
       </form>
     </Modal>

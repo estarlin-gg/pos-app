@@ -1,31 +1,58 @@
-import { useAuth } from "../context/AuthProvider";
-
+import { useAuthStore } from "../stores/auth.store";
 import { Avatar } from "./Avatar";
+import { TbLogout } from "react-icons/tb";
 
 interface Props {
   classes: string;
-  image: string;
+  image?: string;
 }
 
 export const UserDropdown = ({ classes }: Props) => {
-  const { LogOut } = useAuth();
+  const logout = useAuthStore((s) => s.logout);
+  const user = useAuthStore((s) => s.user);
+  const email = user?.email || "";
+  const initial = email.slice(0, 1).toUpperCase() || "?";
+
+  const memberSince = user?.metadata?.creationTime
+    ? new Date(user.metadata.creationTime).toLocaleDateString()
+    : null;
+
   return (
-    <div
-      tabIndex={0}
-      className={`${classes} dropdown dropdown-end min-w-[150px] cursor-pointer `}
-    >
-      <Avatar />
+    <div className={`${classes} dropdown dropdown-end`}>
+      <div tabIndex={0} role="button" className="cursor-pointer">
+        <Avatar />
+      </div>
       <ul
-        tabIndex={1}
-        className="dropdown-content menu bg-base-100 rounded-box z-[1] w-52 p-2 shadow space-y-2"
+        tabIndex={0}
+        className="dropdown-content menu bg-white rounded-box z-[1] w-64 p-2 shadow-xl mt-2 border border-gray-100"
       >
-        <li>
-          <a>Item 1</a>
+        <li className="pointer-events-none">
+          <div className="flex items-center gap-3 px-2 py-2">
+            <div className="avatar placeholder">
+              <div className="bg-gradient-to-br from-blue-500 to-purple-600 text-white w-10 rounded-full">
+                <span className="text-base font-semibold">{initial}</span>
+              </div>
+            </div>
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-neutral-800 truncate">
+                {email}
+              </p>
+              {memberSince && (
+                <p className="text-xs text-gray-500">
+                  Member since {memberSince}
+                </p>
+              )}
+            </div>
+          </div>
         </li>
-        <li>
-          <a onClick={LogOut} className="bg-error text-white">
+        <li className="mt-1 border-t border-gray-100 pt-1">
+          <button
+            onClick={logout}
+            className="flex items-center gap-2 text-error font-medium"
+          >
+            <TbLogout size={18} />
             Log Out
-          </a>
+          </button>
         </li>
       </ul>
     </div>

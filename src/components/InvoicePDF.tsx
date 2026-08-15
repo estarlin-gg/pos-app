@@ -1,5 +1,5 @@
 import { Document, Page, Text, View, StyleSheet } from "@react-pdf/renderer";
-import { IOrder } from "../models";
+import type { Order } from "../schemas/order.schema";
 
 const styles = StyleSheet.create({
   page: {
@@ -62,7 +62,7 @@ const styles = StyleSheet.create({
 
 interface InvoiceProps {
   customer: string;
-  orders: IOrder[];
+  orders: Order[];
   totalPay: number;
   tax: number;
   payWithTax: number;

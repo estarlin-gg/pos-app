@@ -23,7 +23,8 @@ function App() {
           </ProtectedRoute>
         }
       >
-        <Route index element={<DashboardPage />} />
+        <Route index element={<Navigate to="/dashboard" replace />} />
+        <Route path="dashboard" element={<DashboardPage />} />
         <Route path="menu" element={<MenuPage />} />
         <Route path="history" element={<HistoryPage />} />
         <Route path="products" element={<ProductPage />} />
@@ -45,7 +46,7 @@ function App() {
           </PublicRoute>
         }
       />
-      <Route path="*" element={<Navigate to="/" />} />
+      <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
   );
 }

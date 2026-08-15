@@ -1,12 +1,12 @@
 import { Navigate } from "react-router-dom";
-import { useAuth } from "../context/AuthProvider";
+import { useAuthStore } from "../stores/auth.store";
 import { ReactNode } from "react";
 
 export const PublicRoute = ({ children }: { children: ReactNode }) => {
-  const { credentials } = useAuth();
+  const user = useAuthStore((s) => s.user);
 
-  if (credentials) {
-    return <Navigate to="/" />;
+  if (user) {
+    return <Navigate to="/dashboard" />;
   }
 
   return children;

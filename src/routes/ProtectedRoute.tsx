@@ -1,10 +1,11 @@
 import { Navigate } from "react-router-dom";
-import { useAuth } from "../context/AuthProvider";
+import { useAuthStore } from "../stores/auth.store";
 import { ReactNode } from "react";
 
 export const ProtectedRoute = ({ children }: { children: ReactNode }) => {
-  const { credentials } = useAuth();
-  if (!credentials) {
+  const user = useAuthStore((s) => s.user);
+
+  if (!user) {
     return <Navigate to={"login"} />;
   }
 

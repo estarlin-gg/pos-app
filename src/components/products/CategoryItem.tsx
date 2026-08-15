@@ -1,7 +1,6 @@
-// import { GrStatusUnknown } from "react-icons/gr";
+import { TbTrash, TbPencil } from "react-icons/tb";
 import { Button } from "../Button";
-import { useProductsContext } from "../../context/ProductsProvider";
-import { useProducts } from "../../hooks/useProducts";
+import { useProductsStore } from "../../stores/products.store";
 
 interface CategoryProps {
   title: string;
@@ -11,16 +10,23 @@ interface CategoryProps {
 }
 export const CategoryItem = ({
   title,
-  // icon = <GrStatusUnknown />,
   mode,
   id,
 }: CategoryProps) => {
-  const { setCategory } = useProductsContext();
-  const { DeleteCategory } = useProducts();
+  const setCategory = useProductsStore((s) => s.setCategory);
+  const deleteCategory = useProductsStore((s) => s.deleteCategory);
+  const setEditedCategory = useProductsStore((s) => s.setEditedCategory);
+  const setModal = useProductsStore((s) => s.setModal);
 
   const handleDeleteClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
-    DeleteCategory(id);
+    deleteCategory(id);
+  };
+
+  const handleEditClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    setEditedCategory({ id, name: title });
+    setModal("category");
   };
 
   return (
@@ -34,11 +40,22 @@ export const CategoryItem = ({
         </p>
       </div>
       {mode === "edit" && title !== "all" && (
-        <Button
-          onClick={handleDeleteClick}
-          classes="btn-circle p- text-xs w-5 h-5 bg-red-300 text-white absolute -right-4 -top-2 p-0 z-50"
-          text="x"
-        />
+        <>
+          <Button
+            onClick={handleEditClick}
+            classes="btn btn-xs btn-circle bg-blue-500 hover:bg-blue-600 border-0 text-white absolute -top-2 -left-2 z-50 shadow"
+            ariaLabel={`Edit category ${title}`}
+          >
+            <TbPencil size={10} />
+          </Button>
+          <Button
+            onClick={handleDeleteClick}
+            classes="btn btn-xs btn-circle bg-red-500 hover:bg-red-600 border-0 text-white absolute -top-2 -right-2 z-50 shadow"
+            ariaLabel={`Delete category ${title}`}
+          >
+            <TbTrash size={10} />
+          </Button>
+        </>
       )}
     </Button>
   );

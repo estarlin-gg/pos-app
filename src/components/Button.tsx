@@ -6,6 +6,7 @@ interface ButtonProps {
   children?: ReactNode;
   text?: string;
   disabled?: boolean;
+  ariaLabel?: string;
 }
 export const Button = ({
   classes,
@@ -13,10 +14,12 @@ export const Button = ({
   onClick,
   text,
   disabled,
+  ariaLabel,
 }: ButtonProps) => {
   return (
     <button
       disabled={disabled}
+      aria-label={ariaLabel}
       className={`${classes}  capitalize`}
       onClick={onClick}
     >

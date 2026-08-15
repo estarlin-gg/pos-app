@@ -1,21 +1,22 @@
-import { useAuth } from "../context/AuthProvider";
+import { useAuthStore } from "../stores/auth.store";
 
 export const Avatar = () => {
-  const { credentials } = useAuth();
+  const user = useAuthStore((s) => s.user);
+  const email = user?.email || "";
+  const initial = email.slice(0, 1).toUpperCase() || "?";
+
   return (
-    <div className="flex gap-3 px-4 items-center">
+    <div className="flex gap-3 items-center">
       <div className="avatar placeholder">
-        <div className="bg-gray-500 text-neutral-content w-8 rounded-full">
-          <span className="text-xs capitalize">{credentials?.email?.slice(0,1)}</span>
+        <div className="bg-gradient-to-br from-blue-500 to-purple-600 text-white w-9 rounded-full">
+          <span className="text-sm font-semibold">{initial}</span>
         </div>
       </div>
-      <div className="space-y-1 ">
-        <span className="dark:text-white text-sm font-medium block ">
-          {credentials?.email}
+      <div className="hidden xl:block space-y-0.5 min-w-0">
+        <span className="text-white text-sm font-medium block truncate max-w-[160px]">
+          {email}
         </span>
-        <span className="dark:text-slate-300 block text-xs ">
-          {credentials?.uid}
-        </span>
+        <span className="text-neutral-400 block text-xs">Signed in</span>
       </div>
     </div>
   );

@@ -1,4 +1,5 @@
-import { useProductsContext } from "../../context/ProductsProvider";
+import { useMemo } from "react";
+import { useProductsStore } from "../../stores/products.store";
 import { ProductCard } from "./ProductCard";
 
 interface ProductsListProps {
@@ -7,13 +8,31 @@ interface ProductsListProps {
 }
 
 export function ProductsList({ mode, classes }: ProductsListProps) {
-  const { filteredP } = useProductsContext();
+  const products = useProductsStore((s) => s.products);
+  const category = useProductsStore((s) => s.category);
+  const search = useProductsStore((s) => s.search);
+
+  const filteredProducts = useMemo(() => {
+    let filtered = [...products];
+
+    if (category && category !== "all") {
+      filtered = filtered.filter((p) => p.category === category);
+    }
+
+    if (search) {
+      filtered = filtered.filter((p) =>
+        p.name.toLowerCase().includes(search.toLowerCase())
+      );
+    }
+
+    return filtered;
+  }, [products, category, search]);
 
   return (
     <div
       className={`grid overflow-y-auto no-scrollbar pb-6 overflow-x-hidden max-h-[calc(100vh-170px)] lg:max-h-[calc(100vh-100px)]  ${classes}`}
     >
-      {filteredP.map((product) => (
+      {filteredProducts.map((product) => (
         <ProductCard
           key={product.id}
           category={product.category}

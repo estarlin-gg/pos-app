@@ -13,13 +13,15 @@ export const NavItem = ({ to, icon: Icon, label, onClick }: NavItemProps) => (
     <NavLink
       to={to}
       className={({ isActive }) =>
-        `flex items-center capitalize font-medium p-4 lg:p-2 rounded-md hover:bg-slate-50 hover:text-black w-full ${
-          isActive ? "bg-white" : "text-white"
+        `flex items-center capitalize font-medium p-3 lg:px-3 lg:py-2 rounded-lg transition-colors w-full ${
+          isActive
+            ? "bg-white text-neutral-800 shadow-sm"
+            : "text-white hover:bg-neutral-700/60 hover:text-white"
         }`
       }
       onClick={onClick}
     >
-      <Icon className="text-lg mr-2" />
+      <Icon className="text-xl lg:text-lg mr-2.5" />
       <span className="text-sm">{label}</span>
     </NavLink>
   </li>

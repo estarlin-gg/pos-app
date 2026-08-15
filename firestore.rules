@@ -1,0 +1,14 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Solo el usuario dueño de los datos puede leerlos o escribirlos.
+    // Cada documento de las colecciones categories, products e invoices
+    // contiene un campo "uid" con el id del usuario que lo creó.
+    match /{collection}/{document} {
+      allow read: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+  }
+}

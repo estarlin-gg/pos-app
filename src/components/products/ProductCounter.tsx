@@ -10,7 +10,7 @@ interface Props {
 
 export const ProductCounter = ({ count, handleAdd, handleRemove }: Props) => {
   return (
-    <div className="flex gap-2 items-center bg-gray-200 rounded-full p- justify-evenly w-full">
+    <div className="flex gap-2 items-center bg-gray-200 rounded-full p-1 justify-evenly w-full">
       <Button
         text=""
         onClick={handleRemove}
@@ -18,7 +18,7 @@ export const ProductCounter = ({ count, handleAdd, handleRemove }: Props) => {
       >
         <IoIosRemove color="black" />
       </Button>
-      <span className="text-xl">{count}</span>
+      <span className="text-xl font-mono">{count}</span>
 
       <Button
         text=""

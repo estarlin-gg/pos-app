@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Button } from "../Button";
 import { IoAdd } from "react-icons/io5";
-import { IProduct } from "../../models";
-import { useOrderContext } from "../../context/OrdersProvider";
+import type { Product } from "../../schemas/product.schema";
+import { useOrdersStore } from "../../stores/orders.store";
 import { ProductCounter } from "./ProductCounter";
-import { useProducts } from "../../hooks/useProducts";
-import { useProductsContext } from "../../context/ProductsProvider";
+import { useProductsStore } from "../../stores/products.store";
+import { ProductImage } from "./ProductImage";
 
 interface Props {
   id: string;
@@ -24,29 +24,31 @@ export const ProductCard = ({
   category,
   mode,
 }: Props) => {
-  const { orders, AddOrder } = useOrderContext();
-  const { DeleteProduct } = useProducts();
-  const { setEditedProduct, setModal } = useProductsContext();
+  const orders = useOrdersStore((s) => s.orders);
+  const addOrder = useOrdersStore((s) => s.addOrder);
+  const deleteProduct = useProductsStore((s) => s.deleteProduct);
+  const setEditedProduct = useProductsStore((s) => s.setEditedProduct);
+  const setModal = useProductsStore((s) => s.setModal);
   const [count, setCount] = useState(0);
-  const data: IProduct = { id, image, price, name, category };
+  const data: Product = { id, image, price, name, category };
   const orderExist = orders.find((o) => o.id === id);
 
   const handleAdd = () => {
     setCount(count + 1);
-    AddOrder(data, count + 1);
+    addOrder(data, count + 1);
   };
 
   const handleRemove = () => {
     if (count > 0) {
       setCount(count - 1);
-      AddOrder(data, count - 1);
+      addOrder(data, count - 1);
     }
   };
 
   return (
     <div className="flex flex-col border rounded-xl max-h-[350px]  p-2 gap-2 ">
       <figure className="w-full flex justify-center">
-        <img
+        <ProductImage
           src={image}
           alt={name}
           className="w-[95%] min-h-[200px] max-h-[200px] rounded-lg"
@@ -55,7 +57,7 @@ export const ProductCard = ({
       <div className="">
         <h2 className="text-lg font-semibold capitalize">
           <span>{name}</span>
-          <span className="text-gray-400">(${price})</span>
+          <span className="text-gray-400 font-mono">(${price})</span>
         </h2>
       </div>
       <div className="mt-auto flex justify-between items-center gap-4">
@@ -87,7 +89,7 @@ export const ProductCard = ({
             />
             <Button
               text="Delete"
-              onClick={() => DeleteProduct(id, image)}
+              onClick={() => deleteProduct(id, image)}
               classes="btn btn-error w-[40%]"
             />
           </>

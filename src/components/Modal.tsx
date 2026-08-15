@@ -1,13 +1,13 @@
 import { ReactNode } from "react";
 import { Button } from "./Button";
-import { useProductsContext } from "../context/ProductsProvider";
+import { useProductsStore } from "../stores/products.store";
 
 interface ModalProps {
   children?: ReactNode;
   title?: string;
 }
 export const Modal = ({ children, title }: ModalProps) => {
-  const { CloseModal } = useProductsContext();
+  const closeModal = useProductsStore((s) => s.closeModal);
 
   return (
     <dialog className="modal no-scrollbar bg-black/60 " open>
@@ -15,7 +15,7 @@ export const Modal = ({ children, title }: ModalProps) => {
         <div className="flex flex-row-reverse items-center justify-between border-b-2 py-2">
           <Button
             classes="btn btn-sm btn-circle btn-ghost "
-            onClick={CloseModal}
+            onClick={closeModal}
           >
             ✕
           </Button>

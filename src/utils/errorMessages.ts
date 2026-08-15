@@ -13,5 +13,11 @@ export const errorMessages: Record<string, string> = {
   "auth/network-request-failed": "A network error has occurred. Please check your internet connection.",
   "auth/user-disabled": "The user account has been disabled by an administrator.",
   "auth/popup-closed-by-user": "The popup window was closed before completing the operation.",
-  "auth/credential-already-in-use": "This credential is already associated with a different user account."
+  "auth/credential-already-in-use": "This credential is already associated with a different user account.",
+};
+
+export const getFirebaseErrorMessage = (error: unknown): string => {
+  const code = (error as { code?: string })?.code;
+  const message = code ? errorMessages[code] : undefined;
+  return message || "An unexpected error occurred. Please try again.";
 };

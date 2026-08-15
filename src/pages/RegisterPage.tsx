@@ -1,34 +1,41 @@
-
 import { Link } from "react-router-dom";
 import { Button } from "../components/Button";
 import { Input } from "../components/form/Input";
 import { useForm } from "react-hook-form";
-import { IUser } from "../models";
-import { useAuth } from "../context/AuthProvider";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useAuthStore } from "../stores/auth.store";
+import { credentialsSchema, type Credentials } from "../schemas/auth.schema";
+import { useState } from "react";
 
 export const RegisterPage = () => {
-  const { Register, firebaseError } = useAuth();
+  const registerUser = useAuthStore((s) => s.register);
+  const error = useAuthStore((s) => s.error);
+  const [submitting, setSubmitting] = useState(false);
 
   const {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<IUser>();
+  } = useForm<Credentials>({
+    resolver: zodResolver(credentialsSchema),
+  });
 
-  const OnSubmit = (data: IUser) => {
-    Register(data);
+  const onSubmit = async (data: Credentials) => {
+    setSubmitting(true);
+    await registerUser(data);
+    setSubmitting(false);
   };
 
   return (
     <div className="flex items-center justify-center h-screen">
       <form
-        onSubmit={handleSubmit(OnSubmit)}
+        onSubmit={handleSubmit(onSubmit)}
         className="p-8 rounded-lg flex flex-col gap-4 border-2 shadow-lg  w-[90%] sm:max-w-lg lg:w-[450px]"
       >
         <h1 className="text-center text-3xl lg:text-4xl">Create account</h1>
-        {firebaseError && (
+        {error && (
           <div role="alert" className="alert alert-error p-2">
-            <span className="text-center">{firebaseError}.</span>
+            <span className="text-center">{error}.</span>
           </div>
         )}
 
@@ -38,13 +45,7 @@ export const RegisterPage = () => {
             <Input
               classes="input-bordered focus:outline-primary focus:border-none"
               type="email"
-              {...register("email", {
-                required: "El correo electrónico es obligatorio",
-                pattern: {
-                  value: /^\S+@\S+$/i,
-                  message: "Formato de correo electrónico no válido",
-                },
-              })}
+              {...register("email")}
             />
             {errors.email && (
               <span className="text-red-500 text-sm">
@@ -60,13 +61,7 @@ export const RegisterPage = () => {
             <Input
               classes="input-bordered focus:outline-primary focus:border-none"
               type="password"
-              {...register("password", {
-                required: "La contraseña es obligatoria",
-                minLength: {
-                  value: 6,
-                  message: "La contraseña debe tener al menos 6 caracteres",
-                },
-              })}
+              {...register("password")}
             />
             {errors.password && (
               <span className="text-red-500 text-sm">
@@ -77,14 +72,18 @@ export const RegisterPage = () => {
         </div>
 
         <span>
-          ¿Ya tienes cuenta?{" "}
+          Already have an account?{" "}
           <Link to={"/login"} className="text-primary underline">
-            Inicia sesión
+            Sign in
           </Link>
         </span>
 
         <div>
-          <Button text="Register" classes="btn btn-primary w-full" />
+          <Button
+            text={submitting ? "Creating account..." : "Register"}
+            classes="btn btn-primary w-full"
+            disabled={submitting}
+          />
         </div>
       </form>
     </div>

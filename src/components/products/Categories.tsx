@@ -1,4 +1,4 @@
-import { useProductsContext } from "../../context/ProductsProvider";
+import { useProductsStore } from "../../stores/products.store";
 import { CategoryItem } from "./CategoryItem";
 
 interface CategoriesProps {
@@ -6,7 +6,7 @@ interface CategoriesProps {
 }
 
 export const Categories = ({ mode }: CategoriesProps) => {
-  const { categories } = useProductsContext();
+  const categories = useProductsStore((s) => s.categories);
 
   return (
     <div className=" rounded-lg z-10  hidden lg:block">

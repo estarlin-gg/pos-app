@@ -3,11 +3,19 @@ import { Input } from "../components/form/Input";
 import { ProductsList } from "../components/products/ProductsList";
 import { CreateCategory } from "../components/form/CreateCategory";
 import { FormProduct } from "../components/form/FormProduct";
-import { useProductsContext } from "../context/ProductsProvider";
+import { useProductsStore } from "../stores/products.store";
 import { FilterCategory } from "../components/FilterCategory";
 
 export const ProductPage = () => {
-  const { modal, setModal,handleSearch } = useProductsContext();
+  const modal = useProductsStore((s) => s.modal);
+  const setModal = useProductsStore((s) => s.setModal);
+  const setSearch = useProductsStore((s) => s.setSearch);
+  const setEditedCategory = useProductsStore((s) => s.setEditedCategory);
+
+  const handleAddCategory = () => {
+    setEditedCategory(null);
+    setModal("category");
+  };
 
   return (
     <>
@@ -15,7 +23,7 @@ export const ProductPage = () => {
         <div className="flex lg:hidden items-center ">
           <FilterCategory mode={"edit"} />
           <Input
-          onChange={handleSearch}
+            onChange={(e) => setSearch(e.target.value)}
             type="search"
             classes="w-[90%] m input md:input-md bg-base-200"
             defaultValue={""}
@@ -29,6 +37,7 @@ export const ProductPage = () => {
               <FilterCategory mode={"edit"} classes="hidden lg:block" />
 
               <Input
+                onChange={(e) => setSearch(e.target.value)}
                 type="search"
                 classes="w-[90%] hidden lg:block input md:input-md bg-base-200"
                 defaultValue={""}
@@ -37,7 +46,7 @@ export const ProductPage = () => {
               <Button
                 text="Add category"
                 classes="btn btn-sm btn-success lg:btn-md"
-                onClick={() => setModal("category")}
+                onClick={handleAddCategory}
               />
               <Button
                 text="Add product"

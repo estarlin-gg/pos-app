@@ -1,8 +1,8 @@
 import { FaDollarSign, FaShoppingCart } from "react-icons/fa";
-import { useOrderContext } from "../context/OrdersProvider";
+import { useOrdersStore } from "../stores/orders.store";
 
 export const DashboardPage = () => {
-  const { invoices } = useOrderContext();
+  const invoices = useOrdersStore((s) => s.invoices);
 
   const today = new Date().toISOString().slice(0, 10);
 
@@ -26,8 +26,8 @@ export const DashboardPage = () => {
                       <dt className="text-sm font-medium text-gray-500 truncate">
                         Sales Today
                       </dt>
-                      <dd className="text-3xl font-semibold text-gray-900">
-                        ${salesToday}
+                      <dd className="text-3xl font-semibold text-gray-900 font-mono">
+                        ${salesToday.toFixed(2)}
                       </dd>
                     </dl>
                   </div>
@@ -113,7 +113,7 @@ export const DashboardPage = () => {
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                           {invoice.createdAt.toDate().toLocaleTimeString()}
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-mono">
                           ${invoice.totalPay.toFixed(2)}
                         </td>
                         <td className="px-6 capitalize py-4 whitespace-nowrap text-sm text-gray-500">

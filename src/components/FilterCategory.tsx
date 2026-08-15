@@ -1,7 +1,7 @@
-import { TbCategory } from "react-icons/tb";
-import { useProductsContext } from "../context/ProductsProvider";
+import { TbCategory, TbTrash, TbPencil } from "react-icons/tb";
+import { useProductsStore } from "../stores/products.store";
 import { Button } from "./Button";
-import { useProducts } from "../hooks/useProducts";
+import type { Category } from "../schemas";
 
 interface FilterCategoryProps {
   classes?: string;
@@ -9,15 +9,28 @@ interface FilterCategoryProps {
 }
 
 export const FilterCategory = ({ classes, mode }: FilterCategoryProps) => {
-  const { categories, setCategory, products } = useProductsContext();
-  const { DeleteCategory } = useProducts();
+  const categories = useProductsStore((s) => s.categories);
+  const setCategory = useProductsStore((s) => s.setCategory);
+  const products = useProductsStore((s) => s.products);
+  const deleteCategory = useProductsStore((s) => s.deleteCategory);
+  const setEditedCategory = useProductsStore((s) => s.setEditedCategory);
+  const setModal = useProductsStore((s) => s.setModal);
 
   const handleDeleteCategory = (
     event: React.MouseEvent<HTMLButtonElement, MouseEvent>,
     categoryId: string
   ) => {
     event.stopPropagation();
-    DeleteCategory(categoryId);
+    deleteCategory(categoryId);
+  };
+
+  const handleEditCategory = (
+    event: React.MouseEvent<HTMLButtonElement, MouseEvent>,
+    category: Category
+  ) => {
+    event.stopPropagation();
+    setEditedCategory(category);
+    setModal("category");
   };
 
   return (
@@ -52,11 +65,22 @@ export const FilterCategory = ({ classes, mode }: FilterCategoryProps) => {
             </span>
 
             {mode === "edit" && (
-              <Button
-                classes="btn btn-xs btn-circle w-8 h-8 text-xs bg-red-500 text-white"
-                text="x"
-                onClick={(event) => handleDeleteCategory(event, c.id)}
-              />
+              <div className="flex gap-1 items-center">
+                <Button
+                  classes="btn btn-xs btn-circle bg-blue-500 hover:bg-blue-600 border-0 text-white"
+                  onClick={(event) => handleEditCategory(event, c)}
+                  ariaLabel={`Edit category ${c.name}`}
+                >
+                  <TbPencil size={12} />
+                </Button>
+                <Button
+                  classes="btn btn-xs btn-circle bg-red-500 hover:bg-red-600 border-0 text-white"
+                  onClick={(event) => handleDeleteCategory(event, c.id)}
+                  ariaLabel={`Delete category ${c.name}`}
+                >
+                  <TbTrash size={12} />
+                </Button>
+              </div>
             )}
           </li>
         ))}

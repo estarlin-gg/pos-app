@@ -1,9 +1,9 @@
 import { BsEye } from "react-icons/bs";
-import { useOrderContext } from "../context/OrdersProvider";
+import { useOrdersStore } from "../stores/orders.store";
 import { Input } from "../components/form/Input";
 
 export const HistoryPage = () => {
-  const { invoices } = useOrderContext();
+  const invoices = useOrdersStore((s) => s.invoices);
 
   const handleView = (pdfUrl: string) => {
     if (pdfUrl) {
@@ -59,7 +59,7 @@ export const HistoryPage = () => {
                     <td className="p-4">{formattedDate}</td>
                     <td className="p-4">{invoice.id}</td>
                     <td className="p-4">{invoice.customer}</td>
-                    <td className="p-4 text-right">
+                    <td className="p-4 text-right font-mono">
                       ${invoice.totalPay.toFixed(2)}
                     </td>
                     <td className="p-4">
