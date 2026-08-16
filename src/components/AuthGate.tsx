@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, useEffect, useRef, useState } from "react";
 import Loading from "./Loading";
 import { useAuthStore } from "../stores/auth.store";
 import { useUIStore } from "../stores/ui.store";
@@ -19,6 +19,7 @@ export const AuthGate = ({ children }: AuthGateProps) => {
   const init = useAuthStore((s) => s.init);
   const uid = user?.uid;
   const [authTimedOut, setAuthTimedOut] = useState(false);
+  const hadUser = useRef(false);
 
   useEffect(() => {
     const unsub = init();
@@ -47,13 +48,17 @@ export const AuthGate = ({ children }: AuthGateProps) => {
   }, []);
 
   useEffect(() => {
-    if (uid) return;
-    if (!loading) {
+    if (user) {
+      hadUser.current = true;
+      return;
+    }
+    if (hadUser.current) {
+      hadUser.current = false;
       queryClient.clear();
       useProductsStore.getState().reset();
       useOrdersStore.getState().reset();
     }
-  }, [uid, loading]);
+  }, [user]);
 
   if (loading && !authTimedOut) return <Loading />;
 

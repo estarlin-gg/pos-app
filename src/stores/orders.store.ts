@@ -1,4 +1,6 @@
 import { create } from "zustand";
+import { persist, createJSONStorage } from "zustand/middleware";
+import { Timestamp } from "firebase/firestore";
 import { useAuthStore } from "./auth.store";
 import { useUIStore } from "./ui.store";
 import { invoiceService } from "../services/invoice.service";
@@ -10,6 +12,17 @@ import type { Invoice, Order, Product } from "../schemas";
 
 const getErrorMessage = (error: unknown): string =>
   (error as Error)?.message || "Something went wrong. Please try again.";
+
+const reviveInvoice = (invoice: Invoice): Invoice => ({
+  ...invoice,
+  createdAt:
+    invoice.createdAt instanceof Timestamp
+      ? invoice.createdAt
+      : new Timestamp(
+          (invoice.createdAt as unknown as { seconds: number }).seconds,
+          (invoice.createdAt as unknown as { nanoseconds: number }).nanoseconds
+        ),
+});
 
 interface OrdersState {
   orders: Order[];
@@ -24,32 +37,36 @@ interface OrdersState {
   reset: () => void;
 }
 
-export const useOrdersStore = create<OrdersState>((set, get) => ({
-  orders: [],
-  customer: "unknown",
-  invoices: [],
+export const useOrdersStore = create<OrdersState>()(
+  persist(
+    (set, get) => ({
+      orders: [],
+      customer: "unknown",
+      invoices: [],
 
-  fetchInvoices: async () => {
-    const uid = useAuthStore.getState().user?.uid;
-    if (!uid) return;
+      fetchInvoices: async () => {
+        const uid = useAuthStore.getState().user?.uid;
+        if (!uid) return;
 
-    try {
-      const invoices = await queryClient.fetchQuery({
-        queryKey: queryKeys.invoices.byUid(uid),
-        queryFn: () => invoiceService.getByUid(uid),
-      });
-      set({ invoices });
-    } catch (error) {
-      if (isNetworkError(error)) {
-        console.warn("Offline — using cached invoices");
-        const cached =
-          queryClient.getQueryData<Invoice[]>(queryKeys.invoices.byUid(uid)) ?? [];
-        set({ invoices: cached });
-      } else {
-        console.error(error);
-      }
-    }
-  },
+        if (!navigator.onLine) {
+          console.warn("Offline — serving locally cached invoices");
+          return;
+        }
+
+        try {
+          const invoices = await queryClient.fetchQuery({
+            queryKey: queryKeys.invoices.byUid(uid),
+            queryFn: () => invoiceService.getByUid(uid),
+          });
+          set({ invoices });
+        } catch (error) {
+          if (isNetworkError(error)) {
+            console.warn("Offline — keeping locally cached invoices");
+          } else {
+            console.error(error);
+          }
+        }
+      },
 
   addOrder: (product, quantity) => {
     const { orders } = get();
@@ -131,4 +148,23 @@ export const useOrdersStore = create<OrdersState>((set, get) => ({
   clearOrders: () => set({ orders: [], customer: "unknown" }),
 
   reset: () => set({ orders: [], customer: "unknown", invoices: [] }),
-}));
+    }),
+    {
+      name: "mima-orders",
+      storage: createJSONStorage(() => localStorage),
+      partialize: (state) => ({
+        orders: state.orders,
+        customer: state.customer,
+        invoices: state.invoices,
+      }),
+      merge: (persisted, current) => {
+        const p = (persisted ?? {}) as Partial<OrdersState>;
+        return {
+          ...current,
+          ...p,
+          invoices: (p.invoices ?? []).map(reviveInvoice),
+        };
+      },
+    }
+  )
+);

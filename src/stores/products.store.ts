@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { persist, createJSONStorage } from "zustand/middleware";
 import { useAuthStore } from "./auth.store";
 import { useUIStore } from "./ui.store";
 import { categoryService, productService } from "../services";
@@ -40,47 +41,47 @@ const getUid = (): string | undefined => useAuthStore.getState().user?.uid;
 const getErrorMessage = (error: unknown): string =>
   (error as Error)?.message || "Something went wrong. Please try again.";
 
-export const useProductsStore = create<ProductsState>((set, get) => ({
-  products: [],
-  categories: [],
-  category: "",
-  search: "",
-  modal: null,
-  editedProduct: null,
-  editedCategory: null,
-  file: null,
+export const useProductsStore = create<ProductsState>()(
+  persist(
+    (set, get) => ({
+      products: [],
+      categories: [],
+      category: "",
+      search: "",
+      modal: null,
+      editedProduct: null,
+      editedCategory: null,
+      file: null,
 
-  fetchAll: async () => {
-    const uid = getUid();
-    if (!uid) return;
+      fetchAll: async () => {
+        const uid = getUid();
+        if (!uid) return;
 
-    try {
-      const [products, categories] = await Promise.all([
-        queryClient.fetchQuery({
-          queryKey: queryKeys.products.byUid(uid),
-          queryFn: () => productService.getByUid(uid),
-        }),
-        queryClient.fetchQuery({
-          queryKey: queryKeys.categories.byUid(uid),
-          queryFn: () => categoryService.getByUid(uid),
-        }),
-      ]);
-      set({ products, categories });
-    } catch (error) {
-      if (isNetworkError(error)) {
-        console.warn("Offline — using cached data");
-        const cachedProducts =
-          queryClient.getQueryData<Product[]>(queryKeys.products.byUid(uid)) ??
-          [];
-        const cachedCategories =
-          queryClient.getQueryData<Category[]>(queryKeys.categories.byUid(uid)) ??
-          [];
-        set({ products: cachedProducts, categories: cachedCategories });
-      } else {
-        console.error(error);
-      }
-    }
-  },
+        if (!navigator.onLine) {
+          console.warn("Offline — serving locally cached data");
+          return;
+        }
+
+        try {
+          const [products, categories] = await Promise.all([
+            queryClient.fetchQuery({
+              queryKey: queryKeys.products.byUid(uid),
+              queryFn: () => productService.getByUid(uid),
+            }),
+            queryClient.fetchQuery({
+              queryKey: queryKeys.categories.byUid(uid),
+              queryFn: () => categoryService.getByUid(uid),
+            }),
+          ]);
+          set({ products, categories });
+        } catch (error) {
+          if (isNetworkError(error)) {
+            console.warn("Offline — keeping locally cached data");
+          } else {
+            console.error(error);
+          }
+        }
+      },
 
   createCategory: async (name) => {
     const uid = getUid();
@@ -291,4 +292,14 @@ export const useProductsStore = create<ProductsState>((set, get) => ({
       editedCategory: null,
       file: null,
     }),
-}));
+    }),
+    {
+      name: "mima-products",
+      storage: createJSONStorage(() => localStorage),
+      partialize: (state) => ({
+        products: state.products,
+        categories: state.categories,
+      }),
+    }
+  )
+);
