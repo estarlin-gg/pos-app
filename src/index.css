@@ -2,6 +2,14 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--fallback-bc, oklch(var(--bc) / 0.2));
+  }
+}
+
 :root {
   font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
@@ -9,7 +17,15 @@
 
 html,
 body {
-  background-color: #f6fefa;
+  background-color: oklch(var(--b1));
+}
+
+html[data-theme="mima-light"] {
+  color-scheme: light;
+}
+
+html[data-theme="mima-dark"] {
+  color-scheme: dark;
 }
 
 body {
@@ -17,6 +33,15 @@ body {
     "Helvetica Neue", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  *,
+  *::before,
+  *::after {
+    transition: background-color 0.25s ease, border-color 0.25s ease,
+      color 0.25s ease, fill 0.25s ease, stroke 0.25s ease;
+  }
 }
 
 .no-scrollbar {

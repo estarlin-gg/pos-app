@@ -18,25 +18,25 @@ export const HistoryPage = () => {
     <div className="container mx-auto py-4 px-4">
      <div className="flex justify-between items-center my-2">
      <h1 className="text-2xl font-bold mb-4">Invoice History</h1>
-     <Input type="search" classes="border bg-gray-200" />
+     <Input type="search" classes="border bg-base-200" />
      </div>
       <div className="overflow-x-auto">
-        <table className="w-full border-collapse bg-white shadow-sm">
+        <table className="w-full border-collapse bg-base-100 shadow-sm">
           <thead>
-            <tr className="bg-gray-50">
-              <th className="border-b p-4 text-left font-semibold text-gray-600">
+            <tr className="bg-base-200">
+              <th className="border-b p-4 text-left font-semibold text-base-content/70">
                 Date
               </th>
-              <th className="border-b p-4 text-left font-semibold text-gray-600">
+              <th className="border-b p-4 text-left font-semibold text-base-content/70">
                 Invoice ID
               </th>
-              <th className="border-b p-4 text-left font-semibold text-gray-600">
+              <th className="border-b p-4 text-left font-semibold text-base-content/70">
                 Name
               </th>
-              <th className="border-b p-4 text-right font-semibold text-gray-600">
+              <th className="border-b p-4 text-right font-semibold text-base-content/70">
                 Amount
               </th>
-              <th className="border-b p-4 text-right font-semibold text-gray-600">
+              <th className="border-b p-4 text-right font-semibold text-base-content/70">
                 Actions
               </th>
             </tr>
@@ -55,7 +55,7 @@ export const HistoryPage = () => {
                   : "N/A";
 
                 return (
-                  <tr key={invoice.id} className="border-b hover:bg-gray-50">
+                  <tr key={invoice.id} className="border-b hover:bg-base-200">
                     <td className="p-4">{formattedDate}</td>
                     <td className="p-4">{invoice.id}</td>
                     <td className="p-4">{invoice.customer}</td>

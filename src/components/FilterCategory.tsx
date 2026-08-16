@@ -44,14 +44,14 @@ export const FilterCategory = ({ classes, mode }: FilterCategoryProps) => {
       >
         <li
           onClick={() => setCategory("all")}
-          className="w-full capitalize flex cursor-pointer justify-between items-center p-2 rounded-lg hover:bg-gray-400"
+          className="w-full capitalize flex cursor-pointer justify-between items-center p-2 rounded-lg hover:bg-base-300"
         >
           <span>All</span>
         </li>
         {categories.map((c) => (
           <li
             key={c.name}
-            className="w-full capitalize flex justify-between items-center p-1 rounded-lg hover:bg-gray-400 cursor-pointer"
+            className="w-full capitalize flex justify-between items-center p-1 rounded-lg hover:bg-base-300 cursor-pointer"
             onClick={() => setCategory(c.name)}
           >
             <span>

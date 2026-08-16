@@ -11,11 +11,11 @@ export const DashboardPage = () => {
     .reduce((total, invoice) => total + invoice.totalPay, 0);
 
   return (
-    <div className="min-h-screen bg-gray-100">
+    <div className="min-h-screen bg-base-100">
       <main>
         <div className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-            <div className="bg-white overflow-hidden shadow rounded-lg">
+            <div className="bg-base-200 overflow-hidden shadow rounded-lg">
               <div className="px-4 py-5 sm:p-6">
                 <div className="flex items-center">
                   <div className="flex-shrink-0 bg-green-500 rounded-md p-3">
@@ -23,10 +23,10 @@ export const DashboardPage = () => {
                   </div>
                   <div className="ml-5 w-0 flex-1">
                     <dl>
-                      <dt className="text-sm font-medium text-gray-500 truncate">
+                      <dt className="text-sm font-medium text-base-content/60 truncate">
                         Sales Today
                       </dt>
-                      <dd className="text-3xl font-semibold text-gray-900 font-mono">
+                      <dd className="text-3xl font-semibold text-base-content font-mono">
                         ${salesToday.toFixed(2)}
                       </dd>
                     </dl>
@@ -35,7 +35,7 @@ export const DashboardPage = () => {
               </div>
             </div>
 
-            <div className="bg-white overflow-hidden shadow rounded-lg">
+            <div className="bg-base-200 overflow-hidden shadow rounded-lg">
               <div className="px-4 py-5 sm:p-6">
                 <div className="flex items-center">
                   <div className="flex-shrink-0 bg-blue-500 rounded-md p-3">
@@ -43,10 +43,10 @@ export const DashboardPage = () => {
                   </div>
                   <div className="ml-5 w-0 flex-1">
                     <dl>
-                      <dt className="text-sm font-medium text-gray-500 truncate">
+                      <dt className="text-sm font-medium text-base-content/60 truncate">
                         Amount of Sales Today
                       </dt>
-                      <dd className="text-3xl font-semibold text-gray-900">
+                      <dd className="text-3xl font-semibold text-base-content">
                         {
                           invoices.filter((invoice) => {
                             const invoiceDate = invoice.createdAt
@@ -64,37 +64,37 @@ export const DashboardPage = () => {
             </div>
           </div>
 
-          <div className="mt-8 bg-white shadow overflow-hidden sm:rounded-lg">
+          <div className="mt-8 bg-base-200 shadow overflow-hidden sm:rounded-lg">
             <div className="px-4 py-5 sm:px-6">
-              <h3 className="text-lg leading-6 font-medium text-gray-900">
+              <h3 className="text-lg leading-6 font-medium text-base-content">
                 Recent Sales
               </h3>
             </div>
-            <div className="border-t border-gray-200">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
+            <div className="border-t border-base-300">
+              <table className="min-w-full divide-y divide-base-300">
+                <thead className="bg-base-300">
                   <tr>
                     <th
                       scope="col"
-                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      className="px-6 py-3 text-left text-xs font-medium text-base-content/60 uppercase tracking-wider"
                     >
                       time
                     </th>
                     <th
                       scope="col"
-                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      className="px-6 py-3 text-left text-xs font-medium text-base-content/60 uppercase tracking-wider"
                     >
                       amount
                     </th>
                     <th
                       scope="col"
-                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      className="px-6 py-3 text-left text-xs font-medium text-base-content/60 uppercase tracking-wider"
                     >
                       customer
                     </th>
                   </tr>
                 </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
+                <tbody className="bg-base-200 divide-y divide-base-300">
                   {invoices
                     .filter(
                       (invoice) =>
@@ -110,13 +110,13 @@ export const DashboardPage = () => {
                     )
                     .map((invoice, index) => (
                       <tr key={index}>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-base-content/60">
                           {invoice.createdAt.toDate().toLocaleTimeString()}
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-mono">
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-base-content font-mono">
                           ${invoice.totalPay.toFixed(2)}
                         </td>
-                        <td className="px-6 capitalize py-4 whitespace-nowrap text-sm text-gray-500">
+                        <td className="px-6 capitalize py-4 whitespace-nowrap text-sm text-base-content/60">
                           {invoice.customer}
                         </td>
                       </tr>

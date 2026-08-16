@@ -5,7 +5,7 @@ interface UIState {
   setLoading: (loading: boolean) => void;
 }
 
-export const useUIStore = create<UIState>((set) => ({
+export const useUIStore = create<UIState>()((set) => ({
   loading: true,
   setLoading: (loading) => set({ loading }),
 }));

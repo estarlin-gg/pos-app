@@ -21,7 +21,7 @@ export const OrderItem = ({
   const deleteOrderItem = useOrdersStore((s) => s.deleteOrderItem);
 
   return (
-    <div className="flex border items-center justify-between p-3 bg-white rounded-lg shadow">
+    <div className="flex border items-center justify-between p-3 bg-base-100 rounded-lg shadow">
       <div className="flex items-center space-x-4">
         <ProductImage
           src={imageUrl}
@@ -29,10 +29,10 @@ export const OrderItem = ({
           className="w-[68px] h-[68px] rounded-md aspect-square"
         />
         <div className="max-w-[180px]">
-          <h4 className="font-medium text-ellipsis overflow-hidden whitespace-nowrap text-gray-900 capitalize ">
+          <h4 className="font-medium text-ellipsis overflow-hidden whitespace-nowrap text-base-content capitalize ">
             {name}
           </h4>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-base-content/60">
             ${price.toFixed(2)} x {quantity}
           </p>
         </div>
@@ -41,7 +41,7 @@ export const OrderItem = ({
         onClick={() => {
           deleteOrderItem(id);
         }}
-        classes="p-2 text-gray-400 hover:text-gray-500"
+        classes="p-2 text-base-content/40 hover:text-base-content/70"
       >
         <FaRegTrashAlt color="red" className="w-5 h-5" />
       </Button>

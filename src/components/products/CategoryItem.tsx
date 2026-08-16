@@ -32,10 +32,10 @@ export const CategoryItem = ({
   return (
     <Button
       onClick={() => setCategory(title)}
-      classes="btn-md flex z-0 relative items-center p-3 bg-white border border-gray-200 rounded-lg shadow-sm hover:bg-gray-50"
+      classes="btn-md flex z-0 relative items-center p-3 bg-base-100 border border-base-300 rounded-lg shadow-sm hover:bg-base-200"
     >
       <div className=" text-left">
-        <p className="text-xs md:text-sm font-medium text-gray-900 capitalize">
+        <p className="text-xs md:text-sm font-medium text-base-content capitalize">
           {title}
         </p>
       </div>

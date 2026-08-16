@@ -24,7 +24,7 @@ export const UserDropdown = ({ classes }: Props) => {
       </div>
       <ul
         tabIndex={0}
-        className="dropdown-content menu bg-white rounded-box z-[1] w-64 p-2 shadow-xl mt-2 border border-gray-100"
+        className="dropdown-content menu bg-base-100 rounded-box z-[1] w-64 p-2 shadow-xl mt-2 border border-base-300"
       >
         <li className="pointer-events-none">
           <div className="flex items-center gap-3 px-2 py-2">
@@ -34,18 +34,18 @@ export const UserDropdown = ({ classes }: Props) => {
               </div>
             </div>
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-neutral-800 truncate">
+              <p className="text-sm font-semibold text-base-content truncate">
                 {email}
               </p>
               {memberSince && (
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-base-content/60">
                   Member since {memberSince}
                 </p>
               )}
             </div>
           </div>
         </li>
-        <li className="mt-1 border-t border-gray-100 pt-1">
+        <li className="mt-1 border-t border-base-300 pt-1">
           <button
             onClick={logout}
             className="flex items-center gap-2 text-error font-medium"

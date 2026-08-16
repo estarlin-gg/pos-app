@@ -57,7 +57,7 @@ export const OrderList = ({ classes, handleOpenOrder }: OrderListProps) => {
 
   return (
     <div
-      className={`${classes} relative z-50 h-full bg-white border-l p-4 flex flex-col`}
+      className={`${classes} relative z-50 h-full bg-base-100 border-l p-4 flex flex-col`}
     >
       <div className="flex justify-between items-center">
         <h2 className="text-2xl font-bold">Order Detail</h2>
@@ -70,9 +70,9 @@ export const OrderList = ({ classes, handleOpenOrder }: OrderListProps) => {
       </div>
       <div className="w-full shadow p-4 rounded-lg flex flex-col gap-3 mt-4">
         <div className="">
-          <span className="text-gray-400">
+          <span className="text-base-content/50">
             Customer name:{" "}
-            <span className="capitalize text-black font-medium">
+            <span className="capitalize text-base-content font-medium">
               {customer}
             </span>
           </span>
@@ -80,7 +80,7 @@ export const OrderList = ({ classes, handleOpenOrder }: OrderListProps) => {
         <Input
           onChange={(e) => setCustomer(e.target.value)}
           type="text"
-          classes="border-2 border-gray-300 input-sm"
+          classes="border-2 border-base-300 input-sm"
         />
       </div>
       <div className="divider m-2"></div>
@@ -101,12 +101,12 @@ export const OrderList = ({ classes, handleOpenOrder }: OrderListProps) => {
         )}
       </div>
       <div className="space-y-1 border-t pt-3 mt-3">
-        <h4 className="flex justify-between text-sm font-medium capitalize text-black ">
-          <span className="text-gray-500 ">Subtotal</span>
+        <h4 className="flex justify-between text-sm font-medium capitalize text-base-content ">
+          <span className="text-base-content/60 ">Subtotal</span>
           <span className="font-mono">${totalPay.toFixed(2)}</span>
         </h4>
-        <h4 className="flex justify-between text-sm font-medium capitalize text-black ">
-          <span className="text-gray-500 ">Tax 10%</span>
+        <h4 className="flex justify-between text-sm font-medium capitalize text-base-content ">
+          <span className="text-base-content/60 ">Tax 10%</span>
           <span className="font-mono">${tax.toFixed(2)}</span>
         </h4>
         <div className="divider"></div>

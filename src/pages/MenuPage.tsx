@@ -17,7 +17,7 @@ export const MenuPage = () => {
     <div className="w-full h-full relative overflow-hidden ">
       <div className="grid  lg:grid-cols-7 h-full">
         <div className="col-span-1 lg:col-span-5 space-y-2 px-2 lg:pr-4">
-          <div className="bg-white h-full space-y-2">
+          <div className="bg-base-100 h-full space-y-2">
             <div className="flex items-center justify-between flex-wrap border-b-2 py-1">
               <h2 className="text-lg lg:text-2xl font-semibold">
                 Product list

@@ -14,9 +14,9 @@ export const ProductImage = ({ src, alt, className }: ProductImageProps) => {
   if (showPlaceholder) {
     return (
       <div
-        className={`${className} bg-gray-100 flex items-center justify-center`}
+        className={`${className} bg-base-200 flex items-center justify-center`}
       >
-        <IoFastFoodOutline size={40} className="opacity-50 text-gray-400" />
+        <IoFastFoodOutline size={40} className="opacity-50 text-base-content/50" />
       </div>
     );
   }

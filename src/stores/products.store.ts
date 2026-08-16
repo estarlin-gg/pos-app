@@ -3,7 +3,7 @@ import { useAuthStore } from "./auth.store";
 import { useUIStore } from "./ui.store";
 import { categoryService, productService } from "../services";
 import { notify } from "../utils/notify";
-import { queryClient } from "../query/queryClient";
+import { queryClient, isNetworkError } from "../query/queryClient";
 import { queryKeys } from "../query/keys";
 import type { Category, Product, ProductFormValues } from "../schemas";
 
@@ -67,7 +67,18 @@ export const useProductsStore = create<ProductsState>((set, get) => ({
       ]);
       set({ products, categories });
     } catch (error) {
-      console.error(error);
+      if (isNetworkError(error)) {
+        console.warn("Offline — using cached data");
+        const cachedProducts =
+          queryClient.getQueryData<Product[]>(queryKeys.products.byUid(uid)) ??
+          [];
+        const cachedCategories =
+          queryClient.getQueryData<Category[]>(queryKeys.categories.byUid(uid)) ??
+          [];
+        set({ products: cachedProducts, categories: cachedCategories });
+      } else {
+        console.error(error);
+      }
     }
   },
 

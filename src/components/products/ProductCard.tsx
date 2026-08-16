@@ -57,7 +57,7 @@ export const ProductCard = ({
       <div className="">
         <h2 className="text-lg font-semibold capitalize">
           <span>{name}</span>
-          <span className="text-gray-400 font-mono">(${price})</span>
+          <span className="text-base-content/50 font-mono">(${price})</span>
         </h2>
       </div>
       <div className="mt-auto flex justify-between items-center gap-4">

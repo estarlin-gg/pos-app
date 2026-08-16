@@ -4,7 +4,7 @@ import { useUIStore } from "./ui.store";
 import { invoiceService } from "../services/invoice.service";
 import { storageService } from "../services/storage.service";
 import { notify } from "../utils/notify";
-import { queryClient } from "../query/queryClient";
+import { queryClient, isNetworkError } from "../query/queryClient";
 import { queryKeys } from "../query/keys";
 import type { Invoice, Order, Product } from "../schemas";
 
@@ -40,7 +40,14 @@ export const useOrdersStore = create<OrdersState>((set, get) => ({
       });
       set({ invoices });
     } catch (error) {
-      console.error(error);
+      if (isNetworkError(error)) {
+        console.warn("Offline — using cached invoices");
+        const cached =
+          queryClient.getQueryData<Invoice[]>(queryKeys.invoices.byUid(uid)) ?? [];
+        set({ invoices: cached });
+      } else {
+        console.error(error);
+      }
     }
   },
 
@@ -75,12 +82,20 @@ export const useOrdersStore = create<OrdersState>((set, get) => ({
     useUIStore.getState().setLoading(true);
 
     try {
-      const pdfUrl = await storageService.uploadFile(
-        uid,
-        "invoices",
-        `${invoiceId}.pdf`,
-        pdfBlob
-      );
+      let pdfUrl = "";
+      try {
+        pdfUrl = await storageService.uploadFile(
+          uid,
+          "invoices",
+          `${invoiceId}.pdf`,
+          pdfBlob
+        );
+      } catch (storageError) {
+        console.warn(
+          "PDF upload failed (offline?), invoice will be saved without PDF URL:",
+          storageError
+        );
+      }
 
       const totalPay = orders.reduce(
         (total, order) => total + order.price * order.quantity,

@@ -43,11 +43,13 @@ export const Header = () => {
       </div>
 
       <nav className="hidden lg:flex items-center gap-1">
-        <NavItem to="dashboard" icon={IoHomeOutline} label="Dashboard" />
-        <NavItem to="menu" icon={TfiMenuAlt} label="Menu" />
-        <NavItem to="history" icon={MdOutlineHistory} label="History" />
-        <NavItem to="products" icon={HiOutlineArchiveBox} label="Products" />
-        <NavItem to="settings" icon={LuSettings} label="Settings" />
+        <ul className="flex items-center gap-1 list-none">
+          <NavItem to="dashboard" icon={IoHomeOutline} label="Dashboard" />
+          <NavItem to="menu" icon={TfiMenuAlt} label="Menu" />
+          <NavItem to="history" icon={MdOutlineHistory} label="History" />
+          <NavItem to="products" icon={HiOutlineArchiveBox} label="Products" />
+          <NavItem to="settings" icon={LuSettings} label="Settings" />
+        </ul>
         <UserDropdown classes="ml-2 border-l border-neutral-700 pl-4" />
       </nav>
 
@@ -77,7 +79,7 @@ export const Header = () => {
               </Button>
             </div>
 
-            <ul className="flex flex-col gap-1">
+            <ul className="flex flex-col gap-1 list-none">
               <NavItem
                 to="dashboard"
                 icon={IoHomeOutline}
