@@ -6,12 +6,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useAuthStore } from "../stores/auth.store";
 import { credentialsSchema, type Credentials } from "../schemas/auth.schema";
 import { useState } from "react";
-import { BiDish } from "react-icons/bi";
+import { BsEye, BsEyeSlash } from "react-icons/bs";
 
 export const LoginPage = () => {
   const login = useAuthStore((s) => s.login);
   const error = useAuthStore((s) => s.error);
   const [submitting, setSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const {
     register,
@@ -29,78 +30,74 @@ export const LoginPage = () => {
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-primary/20 via-base-100 to-secondary/20 p-5">
-      <div className="w-full max-w-md space-y-8">
-        <div className="text-center space-y-2">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary/10 text-primary mb-2">
-            <BiDish size={36} />
-          </div>
-          <h1 className="text-3xl lg:text-4xl font-bold text-base-content">
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        className="w-full max-w-sm p-8 rounded-2xl flex flex-col gap-5 bg-base-100 border border-base-200 shadow-lg"
+      >
+        <div>
+          <h1 className="text-2xl font-bold text-base-content">Sign in</h1>
+          <p className="text-sm text-base-content/50 mt-1">
             Mima Pos
-          </h1>
-          <p className="text-base-content/60 text-sm">
-            Sign in to your point of sale
           </p>
         </div>
 
-        <form
-          onSubmit={handleSubmit(onSubmit)}
-          className="p-8 rounded-2xl flex flex-col gap-5 bg-base-100/80 backdrop-blur-xl border border-base-300 shadow-xl"
-        >
-          {error && (
-            <div role="alert" className="alert alert-error alert-sm">
-              <span className="text-center text-sm">{error}.</span>
-            </div>
-          )}
-
-          <div className="space-y-1.5">
-            <label className="text-sm font-medium text-base-content">
-              Email
-            </label>
-            <Input
-              classes="input-bordered focus:outline-primary focus:border-primary w-full"
-              type="email"
-              placeholder="you@company.com"
-              {...register("email")}
-            />
-            {errors.email && (
-              <span className="text-error text-xs">{errors.email.message}</span>
-            )}
+        {error && (
+          <div role="alert" className="alert alert-error alert-sm">
+            <span className="text-center text-sm">{error}.</span>
           </div>
+        )}
 
-          <div className="space-y-1.5">
-            <label className="text-sm font-medium text-base-content">
-              Password
-            </label>
+        <div className="space-y-1.5">
+          <label className="text-sm font-medium text-base-content">Email</label>
+          <Input
+            classes="input-bordered focus:outline-primary focus:border-primary w-full"
+            type="email"
+            placeholder="you@company.com"
+            {...register("email")}
+          />
+          {errors.email && (
+            <span className="text-error text-xs">{errors.email.message}</span>
+          )}
+        </div>
+
+        <div className="space-y-1.5">
+          <label className="text-sm font-medium text-base-content">
+            Password
+          </label>
+          <div className="relative">
             <Input
-              classes="input-bordered focus:outline-primary focus:border-primary w-full"
-              type="password"
+              classes="input-bordered focus:outline-primary focus:border-primary w-full pr-10"
+              type={showPassword ? "text" : "password"}
               placeholder="Enter your password"
               {...register("password")}
             />
-            {errors.password && (
-              <span className="text-error text-xs">
-                {errors.password.message}
-              </span>
-            )}
-          </div>
-
-          <Button
-            text={submitting ? "Signing in..." : "Sign in"}
-            classes="btn btn-primary w-full rounded-xl mt-2"
-            disabled={submitting}
-          />
-
-          <p className="text-center text-sm text-base-content/60">
-            Don't have an account?{" "}
-            <Link
-              to="/register"
-              className="text-primary font-semibold hover:underline"
+            <button
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-base-content/50 hover:text-base-content"
+              aria-label={showPassword ? "Hide password" : "Show password"}
             >
-              Create one
-            </Link>
-          </p>
-        </form>
-      </div>
+              {showPassword ? <BsEyeSlash size={18} /> : <BsEye size={18} />}
+            </button>
+          </div>
+          {errors.password && (
+            <span className="text-error text-xs">{errors.password.message}</span>
+          )}
+        </div>
+
+        <Button
+          text={submitting ? "Signing in..." : "Sign in"}
+          classes="btn btn-primary w-full rounded-xl mt-2"
+          disabled={submitting}
+        />
+
+        <p className="text-center text-sm text-base-content/50">
+          Don't have an account?{" "}
+          <Link to="/register" className="text-primary font-semibold hover:underline">
+            Create one
+          </Link>
+        </p>
+      </form>
     </div>
   );
 };
