@@ -1,84 +1,164 @@
+import { useMemo, useState } from "react";
 import { BsEye } from "react-icons/bs";
+import { FaDollarSign, FaFileInvoice, FaSearch } from "react-icons/fa";
 import { useOrdersStore } from "../stores/orders.store";
-import { Input } from "../components/form/Input";
 
 export const HistoryPage = () => {
   const invoices = useOrdersStore((s) => s.invoices);
+  const [search, setSearch] = useState("");
+
+  const filtered = useMemo(() => {
+    const term = search.toLowerCase();
+    return invoices.filter(
+      (i) =>
+        i.customer.toLowerCase().includes(term) ||
+        i.id.toLowerCase().includes(term) ||
+        i.totalPay.toString().includes(term)
+    );
+  }, [invoices, search]);
+
+  const totalSales = invoices.reduce((acc, i) => acc + i.totalPay, 0);
 
   const handleView = (pdfUrl: string) => {
     if (pdfUrl) {
       window.open(pdfUrl, "_blank");
-    } else {
-      console.log("PDF not available for this invoice.");
-      console.log(pdfUrl);
     }
   };
 
   return (
-    <div className="container mx-auto py-4 px-4">
-     <div className="flex justify-between items-center my-2">
-     <h1 className="text-2xl font-bold mb-4">Invoice History</h1>
-     <Input type="search" classes="border bg-base-200" />
-     </div>
-      <div className="overflow-x-auto">
-        <table className="w-full border-collapse bg-base-100 shadow-sm">
-          <thead>
-            <tr className="bg-base-200">
-              <th className="border-b p-4 text-left font-semibold text-base-content/70">
-                Date
-              </th>
-              <th className="border-b p-4 text-left font-semibold text-base-content/70">
-                Invoice ID
-              </th>
-              <th className="border-b p-4 text-left font-semibold text-base-content/70">
-                Name
-              </th>
-              <th className="border-b p-4 text-right font-semibold text-base-content/70">
-                Amount
-              </th>
-              <th className="border-b p-4 text-right font-semibold text-base-content/70">
-                Actions
-              </th>
-            </tr>
-          </thead>
-          <tbody className="">
-            {invoices.length <= 0 ? (
-              <tr>
-                <td colSpan={5} className="text-xl font-bold text-center p-8">
-                  Empty
-                </td>
-              </tr>
-            ) : (
-              invoices.map((invoice) => {
-                const formattedDate = invoice.createdAt
-                  ? invoice.createdAt.toDate().toLocaleDateString()
-                  : "N/A";
+    <div className="h-full overflow-y-auto no-scrollbar">
+      <div className="max-w-7xl mx-auto px-4 py-6 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h1 className="text-2xl lg:text-3xl font-bold text-base-content">
+              Invoice History
+            </h1>
+            <p className="text-sm text-base-content/60 mt-0.5">
+              {invoices.length} invoice{invoices.length !== 1 ? "s" : ""} total
+            </p>
+          </div>
+          <div className="relative w-full sm:w-72">
+            <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-base-content/40 text-sm" />
+            <input
+              type="text"
+              placeholder="Search invoices..."
+              className="input input-bordered w-full pl-9 text-sm bg-base-100"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+        </div>
 
-                return (
-                  <tr key={invoice.id} className="border-b hover:bg-base-200">
-                    <td className="p-4">{formattedDate}</td>
-                    <td className="p-4">{invoice.id}</td>
-                    <td className="p-4">{invoice.customer}</td>
-                    <td className="p-4 text-right font-mono">
-                      ${invoice.totalPay.toFixed(2)}
-                    </td>
-                    <td className="p-4">
-                      <div className="flex justify-end space-x-2">
-                        <button
-                          onClick={() => handleView(invoice.pdfUrl)}
-                          className="p-1 text-blue-600 hover:text-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded"
-                          aria-label={`View invoice ${invoice.id}`}
-                        >
-                          <BsEye className="h-5 w-5" />
-                        </button>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="card bg-base-100 border border-base-200 shadow-sm">
+            <div className="card-body p-4 flex-row items-center gap-4">
+              <div className="p-3 rounded-xl bg-primary/10 text-primary">
+                <FaDollarSign size={22} />
+              </div>
+              <div>
+                <p className="text-xs font-medium text-base-content/60 uppercase">
+                  Total Sales
+                </p>
+                <p className="text-xl font-bold text-base-content font-mono">
+                  ${totalSales.toFixed(2)}
+                </p>
+              </div>
+            </div>
+          </div>
+          <div className="card bg-base-100 border border-base-200 shadow-sm">
+            <div className="card-body p-4 flex-row items-center gap-4">
+              <div className="p-3 rounded-xl bg-secondary/10 text-secondary">
+                <FaFileInvoice size={22} />
+              </div>
+              <div>
+                <p className="text-xs font-medium text-base-content/60 uppercase">
+                  Invoices
+                </p>
+                <p className="text-xl font-bold text-base-content font-mono">
+                  {invoices.length}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="space-y-3">
+          {filtered.length === 0 ? (
+            <div className="card bg-base-100 border border-base-200 shadow-sm">
+              <div className="card-body items-center text-center py-12">
+                <p className="text-base-content/50 text-lg">
+                  {invoices.length === 0
+                    ? "No invoices yet"
+                    : "No invoices match your search"}
+                </p>
+              </div>
+            </div>
+          ) : (
+            filtered
+              .slice()
+              .sort(
+                (a, b) =>
+                  b.createdAt.toDate().getTime() -
+                  a.createdAt.toDate().getTime()
+              )
+              .map((invoice) => (
+                <div
+                  key={invoice.id}
+                  className="card bg-base-100 border border-base-200 shadow-sm hover:shadow-md transition-shadow"
+                >
+                  <div className="card-body p-4 sm:p-5">
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-0 justify-between">
+                      <div className="flex-1 min-w-0 space-y-1">
+                        <div className="flex items-center gap-2">
+                          <h3 className="font-semibold text-base-content truncate">
+                            {invoice.customer}
+                          </h3>
+                          <span className="badge badge-ghost badge-sm text-xs font-mono shrink-0">
+                            {invoice.id.slice(0, 8)}
+                          </span>
+                        </div>
+                        <p className="text-sm text-base-content/60">
+                          {invoice.createdAt
+                            ? invoice.createdAt.toDate().toLocaleDateString(
+                                undefined,
+                                {
+                                  weekday: "short",
+                                  year: "numeric",
+                                  month: "short",
+                                  day: "numeric",
+                                }
+                              ) +
+                              " at " +
+                              invoice.createdAt
+                                .toDate()
+                                .toLocaleTimeString([], {
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                })
+                            : "N/A"}
+                        </p>
                       </div>
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
+
+                      <div className="flex items-center gap-4 sm:ml-6">
+                        <span className="text-lg font-bold font-mono text-primary whitespace-nowrap">
+                          ${invoice.totalPay.toFixed(2)}
+                        </span>
+                        {invoice.pdfUrl && (
+                          <button
+                            onClick={() => handleView(invoice.pdfUrl)}
+                            className="btn btn-sm btn-ghost text-primary hover:bg-primary/10"
+                            aria-label={`View invoice ${invoice.id}`}
+                          >
+                            <BsEye className="h-4 w-4" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))
+          )}
+        </div>
       </div>
     </div>
   );
