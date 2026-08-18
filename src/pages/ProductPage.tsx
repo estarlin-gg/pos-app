@@ -1,10 +1,10 @@
 import { Button } from "../components/Button";
-import { Input } from "../components/form/Input";
 import { ProductsList } from "../components/products/ProductsList";
 import { CreateCategory } from "../components/form/CreateCategory";
 import { FormProduct } from "../components/form/FormProduct";
 import { useProductsStore } from "../stores/products.store";
 import { FilterCategory } from "../components/FilterCategory";
+import { SearchBar } from "../components/SearchBar";
 
 export const ProductPage = () => {
   const modal = useProductsStore((s) => s.modal);
@@ -20,14 +20,12 @@ export const ProductPage = () => {
   return (
     <>
       <div className="py-1 overflow-hidden">
-        <div className="flex lg:hidden items-center ">
+        <div className="flex lg:hidden items-center gap-2">
           <FilterCategory mode={"edit"} />
-          <Input
+          <SearchBar
             onChange={(e) => setSearch(e.target.value)}
-            type="search"
-            classes="w-[90%] m input md:input-md bg-base-200"
-            defaultValue={""}
             placeholder="Search product"
+            classes="flex-1"
           />
         </div>
         <div className="space-y-2 ">
@@ -36,12 +34,10 @@ export const ProductPage = () => {
             <div className="flex flex-row  lg:w-[45%]  gap-2 items-center">
               <FilterCategory mode={"edit"} classes="hidden lg:block" />
 
-              <Input
+              <SearchBar
                 onChange={(e) => setSearch(e.target.value)}
-                type="search"
-                classes="w-[90%] hidden lg:block input md:input-md bg-base-200"
-                defaultValue={""}
                 placeholder="Search product"
+                classes="flex-1 hidden lg:block"
               />
               <Button
                 text="Add category"

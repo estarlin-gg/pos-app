@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { BsEye } from "react-icons/bs";
-import { FaDollarSign, FaFileInvoice, FaSearch } from "react-icons/fa";
+import { FaDollarSign, FaFileInvoice } from "react-icons/fa";
+import { MdOutlineHistory } from "react-icons/md";
 import { useOrdersStore } from "../stores/orders.store";
 import { pdf } from "@react-pdf/renderer";
 import { InvoicePDF } from "../components/InvoicePDF";
+import { SearchBar } from "../components/SearchBar";
 import type { Invoice } from "../schemas";
 
 const generatePdfBlob = async (invoice: Invoice) => {
@@ -81,16 +83,12 @@ export const HistoryPage = () => {
               {invoices.length} invoice{invoices.length !== 1 ? "s" : ""} total
             </p>
           </div>
-          <div className="relative w-full sm:w-72">
-            <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-base-content/40 text-sm" />
-            <input
-              type="text"
-              placeholder="Search invoices..."
-              className="input input-bordered w-full pl-9 text-sm bg-base-100"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </div>
+          <SearchBar
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search invoices..."
+            icon={<MdOutlineHistory size={16} />}
+            classes="w-full sm:w-72"
+          />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

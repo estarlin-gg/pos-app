@@ -45,7 +45,7 @@ export const ProductCard = ({
   };
 
   return (
-    <div className="flex flex-col border rounded-xl max-h-[350px] py-3 gap-2">
+    <div className="flex flex-col border rounded-xl max-h-[350px] py-3 gap-3">
       <figure className="w-full flex justify-center">
         <ProductImage
           src={image}
@@ -53,7 +53,7 @@ export const ProductCard = ({
           className="w-[95%] min-h-[200px] max-h-[200px] rounded-lg"
         />
       </figure>
-      <div className="px-3">
+      <div className="px-3 mb-3">
         <h2 className="text-lg font-semibold capitalize">
           <span>{name}</span>
           <span className="text-base-content/50 font-mono">(${price})</span>

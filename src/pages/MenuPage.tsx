@@ -1,12 +1,11 @@
 import { useState } from "react";
-
-import { Input } from "../components/form/Input";
 import { OrderList } from "../components/order/OrderList";
 import { ProductsList } from "../components/products/ProductsList";
 import { FilterCategory } from "../components/FilterCategory";
 import { Button } from "../components/Button";
 import { BiDish } from "react-icons/bi";
 import { useProductsStore } from "../stores/products.store";
+import { SearchBar } from "../components/SearchBar";
 
 export const MenuPage = () => {
   const [openOrder, setOpenOrder] = useState(false);
@@ -22,14 +21,12 @@ export const MenuPage = () => {
               <h2 className="text-lg lg:text-2xl font-semibold">
                 Product list
               </h2>
-              <div className="flex -order-1 w-full lg:order-none lg:w-[40%] items-center">
+              <div className="flex -order-1 w-full lg:order-none lg:w-[40%] items-center gap-2">
                 <FilterCategory />
-                <Input
+                <SearchBar
                   onChange={(e) => setSearch(e.target.value)}
-                  type="search"
-                  classes="w-[90%]  m input md:input-md bg-base-200"
-                  defaultValue={""}
                   placeholder="Search product"
+                  classes="flex-1"
                 />
               </div>
               <Button
