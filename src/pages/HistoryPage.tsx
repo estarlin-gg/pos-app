@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { BsEye } from "react-icons/bs";
 import { FaDollarSign, FaFileInvoice } from "react-icons/fa";
-import { MdOutlineHistory } from "react-icons/md";
 import { useOrdersStore } from "../stores/orders.store";
 import { pdf } from "@react-pdf/renderer";
 import { InvoicePDF } from "../components/InvoicePDF";
@@ -86,13 +85,12 @@ export const HistoryPage = () => {
           <SearchBar
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search invoices..."
-            icon={<MdOutlineHistory size={16} />}
             classes="w-full sm:w-72"
           />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="card bg-base-100 border border-base-200 shadow-sm">
+          <div className="card bg-base-200 border border-base-300 shadow-sm">
             <div className="card-body p-4 flex-row items-center gap-4">
               <div className="p-3 rounded-xl bg-primary/10 text-primary">
                 <FaDollarSign size={22} />
@@ -107,7 +105,7 @@ export const HistoryPage = () => {
               </div>
             </div>
           </div>
-          <div className="card bg-base-100 border border-base-200 shadow-sm">
+          <div className="card bg-base-200 border border-base-300 shadow-sm">
             <div className="card-body p-4 flex-row items-center gap-4">
               <div className="p-3 rounded-xl bg-secondary/10 text-secondary">
                 <FaFileInvoice size={22} />
@@ -126,7 +124,7 @@ export const HistoryPage = () => {
 
         <div className="space-y-3">
           {filtered.length === 0 ? (
-            <div className="card bg-base-100 border border-base-200 shadow-sm">
+            <div className="card bg-base-200 border border-base-300 shadow-sm">
               <div className="card-body items-center text-center py-12">
                 <p className="text-base-content/50 text-lg">
                   {invoices.length === 0
@@ -146,7 +144,7 @@ export const HistoryPage = () => {
               .map((invoice) => (
                 <div
                   key={invoice.id}
-                  className="card bg-base-100 border border-base-200 shadow-sm hover:shadow-md transition-shadow"
+                  className="card bg-base-200 border border-base-300 shadow-sm hover:shadow-md transition-shadow"
                 >
                   <div className="card-body p-4 sm:p-5">
                     <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-0 justify-between">
