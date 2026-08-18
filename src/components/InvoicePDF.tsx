@@ -79,7 +79,7 @@ export const InvoicePDF = ({
 }: InvoiceProps) => (
   <Document>
     <Page size={{ width: 240, height: "auto" }} style={styles.page}>
-      <Text style={styles.header}>Invoive #{invoiceID}</Text>
+      <Text style={styles.header}>Invoice #{invoiceID}</Text>
 
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Customer:</Text>

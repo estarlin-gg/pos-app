@@ -7,6 +7,7 @@ import { InvoicePDF } from "../InvoicePDF";
 import { uid } from "uid";
 import { useEffect, useState } from "react";
 import { CgClose } from "react-icons/cg";
+import type { InvoiceItem } from "../../schemas";
 
 interface OrderListProps {
   classes: string;
@@ -30,10 +31,15 @@ export const OrderList = ({ classes, handleOpenOrder }: OrderListProps) => {
   const tax = totalPay * 0.1;
   const payWithTax = parseFloat((totalPay + tax).toFixed(2));
 
-  const handleGenerateAndUploadPDF = async () => {
-    if (orders.length <= 0) {
-      return;
-    }
+  const handleGenerateAndDownloadPDF = async () => {
+    if (orders.length <= 0) return;
+
+    const items: InvoiceItem[] = orders.map((o) => ({
+      name: o.name,
+      price: o.price,
+      quantity: o.quantity,
+    }));
+
     try {
       const pdfBlob = await pdf(
         <InvoicePDF
@@ -45,13 +51,21 @@ export const OrderList = ({ classes, handleOpenOrder }: OrderListProps) => {
           invoiceID={randomID}
         />
       ).toBlob();
-      console.log(pdfBlob);
 
       if (pdfBlob) {
-        await submitInvoice(pdfBlob, randomID);
+        const url = URL.createObjectURL(pdfBlob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `invoice-${randomID}.pdf`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
       }
+
+      await submitInvoice(randomID, items);
     } catch (error) {
-      console.error("Error en handleGenerateAndUploadPDF:", error);
+      console.error("Error generating PDF:", error);
     }
   };
 
@@ -119,7 +133,7 @@ export const OrderList = ({ classes, handleOpenOrder }: OrderListProps) => {
           <Button
             classes="w-full btn btn-primary"
             text={`Pay $${payWithTax.toFixed(2)}`}
-            onClick={handleGenerateAndUploadPDF}
+            onClick={handleGenerateAndDownloadPDF}
             disabled={orders.length <= 0 ? true : false}
           />
         </div>

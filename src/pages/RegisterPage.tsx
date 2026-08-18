@@ -32,13 +32,15 @@ export const RegisterPage = () => {
     <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-primary/20 via-base-100 to-secondary/20 p-5">
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className="w-full max-w-sm p-8 rounded-2xl flex flex-col gap-5 bg-base-100 border border-base-200 shadow-lg"
+        className="w-full max-w-md p-10 rounded-2xl flex flex-col gap-6 bg-base-100 border border-base-200 shadow-lg"
       >
-        <div>
-          <h1 className="text-2xl font-bold text-base-content">
+        <div className="text-center">
+          <h1 className="text-4xl font-bold text-base-content">
             Create account
           </h1>
-          <p className="text-sm text-base-content/50 mt-1">Mima Pos</p>
+          <p className="text-base-content/50 mt-2">
+            Set up your business in minutes
+          </p>
         </div>
 
         {error && (
@@ -47,7 +49,7 @@ export const RegisterPage = () => {
           </div>
         )}
 
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           <label className="text-sm font-medium text-base-content">Email</label>
           <Input
             classes="input-bordered focus:outline-primary focus:border-primary w-full"
@@ -60,7 +62,7 @@ export const RegisterPage = () => {
           )}
         </div>
 
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           <label className="text-sm font-medium text-base-content">
             Password
           </label>

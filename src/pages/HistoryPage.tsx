@@ -1,7 +1,42 @@
 import { useMemo, useState } from "react";
-import { BsEye } from "react-icons/bs";
 import { FaDollarSign, FaFileInvoice, FaSearch } from "react-icons/fa";
 import { useOrdersStore } from "../stores/orders.store";
+import { pdf } from "@react-pdf/renderer";
+import { InvoicePDF } from "../components/InvoicePDF";
+import type { Invoice } from "../schemas";
+
+const downloadInvoice = async (invoice: Invoice) => {
+  const items = (invoice.items ?? []).map((i) => ({
+    ...i,
+    id: i.name,
+    price: i.price,
+    category: "",
+    image: "",
+  }));
+
+  const subtotal = invoice.subtotal ?? invoice.totalPay / 1.1;
+  const tax = invoice.tax ?? invoice.totalPay - subtotal;
+
+  const blob = await pdf(
+    <InvoicePDF
+      customer={invoice.customer}
+      orders={items as never[]}
+      totalPay={subtotal}
+      tax={tax}
+      payWithTax={invoice.totalPay}
+      invoiceID={invoice.id}
+    />
+  ).toBlob();
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `invoice-${invoice.id}.pdf`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+};
 
 export const HistoryPage = () => {
   const invoices = useOrdersStore((s) => s.invoices);
@@ -18,12 +53,6 @@ export const HistoryPage = () => {
   }, [invoices, search]);
 
   const totalSales = invoices.reduce((acc, i) => acc + i.totalPay, 0);
-
-  const handleView = (pdfUrl: string) => {
-    if (pdfUrl) {
-      window.open(pdfUrl, "_blank");
-    }
-  };
 
   return (
     <div className="h-full overflow-y-auto no-scrollbar">
@@ -143,15 +172,13 @@ export const HistoryPage = () => {
                         <span className="text-lg font-bold font-mono text-primary whitespace-nowrap">
                           ${invoice.totalPay.toFixed(2)}
                         </span>
-                        {invoice.pdfUrl && (
-                          <button
-                            onClick={() => handleView(invoice.pdfUrl)}
-                            className="btn btn-sm btn-ghost text-primary hover:bg-primary/10"
-                            aria-label={`View invoice ${invoice.id}`}
-                          >
-                            <BsEye className="h-4 w-4" />
-                          </button>
-                        )}
+                        <button
+                          onClick={() => downloadInvoice(invoice)}
+                          className="btn btn-sm btn-primary"
+                          aria-label={`Download invoice ${invoice.id}`}
+                        >
+                          Download
+                        </button>
                       </div>
                     </div>
                   </div>
