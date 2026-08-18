@@ -7,11 +7,12 @@ interface InputProps {
   id?: string;
   placeholder?: string;
   type: string;
+  maxLength?: number;
   onChange?: React.ChangeEventHandler<HTMLInputElement>;
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ classes, placeholder, type, name, id, onChange,defaultValue }, ref) => {
+  ({ classes, placeholder, type, name, id, onChange, defaultValue, maxLength }, ref) => {
     return (
       <input
         type={type}
@@ -22,6 +23,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         onChange={onChange}
         ref={ref}
         defaultValue={defaultValue}
+        maxLength={maxLength}
       />
     );
   }

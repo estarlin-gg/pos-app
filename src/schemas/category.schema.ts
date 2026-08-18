@@ -2,12 +2,12 @@ import { z } from "zod";
 
 export const categorySchema = z.object({
   id: z.string(),
-  name: z.string().min(1, "Category name is required").max(12),
+  name: z.string().min(1, "Category name is required").max(30),
   uid: z.string().optional(),
 });
 
 export const categoryFormSchema = z.object({
-  name: z.string().min(1, "Category name is required").max(12),
+  name: z.string().min(1, "Category name is required").max(30),
 });
 
 export type Category = z.infer<typeof categorySchema>;

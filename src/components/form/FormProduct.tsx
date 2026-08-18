@@ -10,6 +10,8 @@ import {
   type ProductFormValues,
 } from "../../schemas/product.schema";
 
+const MAX_NAME_LENGTH = 100;
+
 export const FormProduct = () => {
   const editedProduct = useProductsStore((s) => s.editedProduct);
   const categories = useProductsStore((s) => s.categories);
@@ -21,6 +23,7 @@ export const FormProduct = () => {
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors },
   } = useForm<ProductFormInput, unknown, ProductFormValues>({
     resolver: zodResolver(productFormSchema),
@@ -32,6 +35,8 @@ export const FormProduct = () => {
         }
       : { name: "", price: 0, category: "" },
   });
+
+  const nameValue = watch("name") ?? "";
 
   const onSubmit = (data: ProductFormValues) => {
     if (editedProduct?.id) {
@@ -53,10 +58,14 @@ export const FormProduct = () => {
             {...register("name")}
             type="text"
             classes="input-bordered border-2 w-full outline-2"
+            maxLength={MAX_NAME_LENGTH}
           />
           {errors.name && (
             <span className="text-red-500 text-sm">{errors.name.message}</span>
           )}
+          <span className="text-xs text-base-content/50">
+            {nameValue.length}/{MAX_NAME_LENGTH}
+          </span>
         </div>
 
         <div className="space-y-4">

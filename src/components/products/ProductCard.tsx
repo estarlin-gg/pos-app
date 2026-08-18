@@ -45,23 +45,21 @@ export const ProductCard = ({
   };
 
   return (
-    <div className="flex flex-col border rounded-xl p-3 gap-3 h-full">
-      <figure className="w-full flex justify-center items-center">
+    <div className="flex flex-col border rounded-xl max-h-[350px] p-2 gap-2">
+      <figure className="w-full flex justify-center">
         <ProductImage
           src={image}
           alt={name}
-          className="w-full h-[180px] object-cover rounded-lg"
+          className="w-[95%] min-h-[200px] max-h-[200px] rounded-lg"
         />
       </figure>
-      <div className="flex-1 flex items-center">
-        <h2 className="text-base font-semibold capitalize truncate w-full">
+      <div className="">
+        <h2 className="text-lg font-semibold capitalize">
           <span>{name}</span>
-          <span className="text-base-content/50 font-mono ml-1">
-            (${price})
-          </span>
+          <span className="text-base-content/50 font-mono">(${price})</span>
         </h2>
       </div>
-      <div className="mt-auto">
+      <div className="mt-auto flex justify-between items-center gap-4">
         {mode === "menu" ? (
           count <= 0 ? (
             <Button
@@ -79,21 +77,21 @@ export const ProductCard = ({
             />
           )
         ) : mode === "edit" ? (
-          <div className="flex gap-2 w-full">
+          <>
             <Button
               text="Edit"
               onClick={() => {
                 setEditedProduct(data);
                 setModal("product");
               }}
-              classes="btn btn-primary flex-1"
+              classes="btn btn-primary w-[40%]"
             />
             <Button
               text="Delete"
               onClick={() => deleteProduct(id, image)}
-              classes="btn btn-error flex-1"
+              classes="btn btn-error w-[40%]"
             />
-          </div>
+          </>
         ) : null}
       </div>
     </div>
