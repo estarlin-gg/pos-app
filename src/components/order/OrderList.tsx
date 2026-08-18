@@ -7,6 +7,7 @@ import { InvoicePDF } from "../InvoicePDF";
 import { uid } from "uid";
 import { useEffect, useState } from "react";
 import { CgClose } from "react-icons/cg";
+import { FiTrash2 } from "react-icons/fi";
 import type { InvoiceItem } from "../../schemas";
 
 interface OrderListProps {
@@ -20,6 +21,7 @@ export const OrderList = ({ classes, handleOpenOrder }: OrderListProps) => {
   const customer = useOrdersStore((s) => s.customer);
   const setCustomer = useOrdersStore((s) => s.setCustomer);
   const submitInvoice = useOrdersStore((s) => s.submitInvoice);
+  const clearOrders = useOrdersStore((s) => s.clearOrders);
 
   useEffect(() => {
     setRandomID(uid());
@@ -31,7 +33,7 @@ export const OrderList = ({ classes, handleOpenOrder }: OrderListProps) => {
   const tax = totalPay * 0.1;
   const payWithTax = parseFloat((totalPay + tax).toFixed(2));
 
-  const handleGenerateAndDownloadPDF = async () => {
+  const handlePay = async () => {
     if (orders.length <= 0) return;
 
     const items: InvoiceItem[] = orders.map((o) => ({
@@ -63,10 +65,16 @@ export const OrderList = ({ classes, handleOpenOrder }: OrderListProps) => {
         URL.revokeObjectURL(url);
       }
 
-      await submitInvoice(randomID, items);
+      submitInvoice(randomID, items, payWithTax, totalPay, tax);
     } catch (error) {
       console.error("Error generating PDF:", error);
     }
+  };
+
+  const handleClear = () => {
+    if (orders.length <= 0) return;
+    clearOrders();
+    setRandomID(uid());
   };
 
   return (
@@ -75,12 +83,23 @@ export const OrderList = ({ classes, handleOpenOrder }: OrderListProps) => {
     >
       <div className="flex justify-between items-center">
         <h2 className="text-2xl font-bold">Order Detail</h2>
-        <Button
-          classes="btn btn-sm btn-circle btn-ghost z-50 lg:hidden "
-          onClick={handleOpenOrder}
-        >
-          <CgClose size={30} />
-        </Button>
+        <div className="flex items-center gap-1">
+          {orders.length > 0 && (
+            <Button
+              classes="btn btn-sm btn-ghost text-error"
+              onClick={handleClear}
+              ariaLabel="Clear order"
+            >
+              <FiTrash2 size={18} />
+            </Button>
+          )}
+          <Button
+            classes="btn btn-sm btn-circle btn-ghost z-50 lg:hidden "
+            onClick={handleOpenOrder}
+          >
+            <CgClose size={30} />
+          </Button>
+        </div>
       </div>
       <div className="w-full shadow p-4 rounded-lg flex flex-col gap-3 mt-4">
         <div className="">
@@ -133,7 +152,7 @@ export const OrderList = ({ classes, handleOpenOrder }: OrderListProps) => {
           <Button
             classes="w-full btn btn-primary"
             text={`Pay $${payWithTax.toFixed(2)}`}
-            onClick={handleGenerateAndDownloadPDF}
+            onClick={handlePay}
             disabled={orders.length <= 0 ? true : false}
           />
         </div>

@@ -1,11 +1,12 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { BsEye } from "react-icons/bs";
 import { FaDollarSign, FaFileInvoice, FaSearch } from "react-icons/fa";
 import { useOrdersStore } from "../stores/orders.store";
 import { pdf } from "@react-pdf/renderer";
 import { InvoicePDF } from "../components/InvoicePDF";
 import type { Invoice } from "../schemas";
 
-const downloadInvoice = async (invoice: Invoice) => {
+const generatePdfBlob = async (invoice: Invoice) => {
   const items = (invoice.items ?? []).map((i) => ({
     ...i,
     id: i.name,
@@ -17,7 +18,7 @@ const downloadInvoice = async (invoice: Invoice) => {
   const subtotal = invoice.subtotal ?? invoice.totalPay / 1.1;
   const tax = invoice.tax ?? invoice.totalPay - subtotal;
 
-  const blob = await pdf(
+  return pdf(
     <InvoicePDF
       customer={invoice.customer}
       orders={items as never[]}
@@ -27,7 +28,16 @@ const downloadInvoice = async (invoice: Invoice) => {
       invoiceID={invoice.id}
     />
   ).toBlob();
+};
 
+const viewInvoice = async (invoice: Invoice) => {
+  const blob = await generatePdfBlob(invoice);
+  const url = URL.createObjectURL(blob);
+  window.open(url, "_blank");
+};
+
+const downloadInvoice = async (invoice: Invoice) => {
+  const blob = await generatePdfBlob(invoice);
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
@@ -40,7 +50,12 @@ const downloadInvoice = async (invoice: Invoice) => {
 
 export const HistoryPage = () => {
   const invoices = useOrdersStore((s) => s.invoices);
+  const syncPendingInvoices = useOrdersStore((s) => s.syncPendingInvoices);
   const [search, setSearch] = useState("");
+
+  useEffect(() => {
+    syncPendingInvoices();
+  }, [syncPendingInvoices]);
 
   const filtered = useMemo(() => {
     const term = search.toLowerCase();
@@ -168,10 +183,17 @@ export const HistoryPage = () => {
                         </p>
                       </div>
 
-                      <div className="flex items-center gap-4 sm:ml-6">
+                      <div className="flex items-center gap-2 sm:ml-6">
                         <span className="text-lg font-bold font-mono text-primary whitespace-nowrap">
                           ${invoice.totalPay.toFixed(2)}
                         </span>
+                        <button
+                          onClick={() => viewInvoice(invoice)}
+                          className="btn btn-sm btn-ghost text-primary hover:bg-primary/10"
+                          aria-label={`View invoice ${invoice.id}`}
+                        >
+                          <BsEye className="h-4 w-4" />
+                        </button>
                         <button
                           onClick={() => downloadInvoice(invoice)}
                           className="btn btn-sm btn-primary"

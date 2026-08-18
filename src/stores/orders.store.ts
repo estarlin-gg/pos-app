@@ -2,15 +2,11 @@ import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { Timestamp } from "firebase/firestore";
 import { useAuthStore } from "./auth.store";
-import { useUIStore } from "./ui.store";
 import { invoiceService } from "../services/invoice.service";
 import { notify } from "../utils/notify";
 import { queryClient, isNetworkError } from "../query/queryClient";
 import { queryKeys } from "../query/keys";
 import type { Invoice, InvoiceItem, Order, Product } from "../schemas";
-
-const getErrorMessage = (error: unknown): string =>
-  (error as Error)?.message || "Something went wrong. Please try again.";
 
 const reviveInvoice = (invoice: Invoice): Invoice => ({
   ...invoice,
@@ -28,10 +24,17 @@ interface OrdersState {
   customer: string;
   invoices: Invoice[];
   fetchInvoices: () => Promise<void>;
+  syncPendingInvoices: () => Promise<void>;
   addOrder: (product: Product, quantity: number) => void;
   deleteOrderItem: (id: string) => void;
   setCustomer: (customer: string) => void;
-  submitInvoice: (invoiceId: string, items: InvoiceItem[]) => Promise<void>;
+  submitInvoice: (
+    invoiceId: string,
+    items: InvoiceItem[],
+    totalPay: number,
+    subtotal: number,
+    tax: number
+  ) => void;
   clearOrders: () => void;
   reset: () => void;
 }
@@ -57,13 +60,51 @@ export const useOrdersStore = create<OrdersState>()(
             queryKey: queryKeys.invoices.byUid(uid),
             queryFn: () => invoiceService.getByUid(uid),
           });
-          set({ invoices });
+          const syncedIds = new Set(invoices.map((i) => i.id));
+          const localPending = get()
+            .invoices.filter((i) => !syncedIds.has(i.id))
+            .map((i) => ({ ...i, synced: true }));
+          set({ invoices: [...invoices, ...localPending] });
         } catch (error) {
           if (isNetworkError(error)) {
             console.warn("Offline — keeping locally cached invoices");
           } else {
             console.error(error);
           }
+        }
+      },
+
+      syncPendingInvoices: async () => {
+        const uid = useAuthStore.getState().user?.uid;
+        if (!uid || !navigator.onLine) return;
+
+        const pending = get().invoices.filter((i) => !i.synced);
+        if (pending.length === 0) return;
+
+        try {
+          await Promise.all(
+            pending.map((inv) =>
+              invoiceService.create({
+                id: inv.id,
+                uid,
+                customer: inv.customer,
+                totalPay: inv.totalPay,
+                pdfUrl: "",
+                subtotal: inv.subtotal,
+                tax: inv.tax,
+                items: inv.items,
+              })
+            )
+          );
+
+          const syncedIds = new Set(pending.map((i) => i.id));
+          set({
+            invoices: get().invoices.map((i) =>
+              syncedIds.has(i.id) ? { ...i, synced: true } : i
+            ),
+          });
+        } catch (error) {
+          console.error("Error syncing invoices:", error);
         }
       },
 
@@ -90,49 +131,31 @@ export const useOrdersStore = create<OrdersState>()(
 
       setCustomer: (customer) => set({ customer }),
 
-      submitInvoice: async (invoiceId, items) => {
+      submitInvoice: (invoiceId, items, totalPay, subtotal, tax) => {
         const uid = useAuthStore.getState().user?.uid;
         if (!uid) return;
 
-        const { orders, customer } = get();
-        useUIStore.getState().setLoading(true);
+        const { customer } = get();
 
-        try {
-          const subtotal = orders.reduce(
-            (total, order) => total + order.price * order.quantity,
-            0
-          );
-          const tax = subtotal * 0.1;
-          const finalTotal = subtotal + tax;
+        const invoice: Invoice = {
+          id: invoiceId,
+          createdAt: Timestamp.now(),
+          customer,
+          totalPay,
+          uid,
+          subtotal,
+          tax,
+          items,
+          pdfUrl: "",
+          synced: false,
+        };
 
-          const invoice = await invoiceService.create({
-            id: invoiceId,
-            uid,
-            customer,
-            totalPay: finalTotal,
-            pdfUrl: "",
-            subtotal,
-            tax,
-            items,
-          });
-
-          set({ invoices: [...get().invoices, invoice] });
-          queryClient.setQueryData<Invoice[]>(
-            queryKeys.invoices.byUid(uid),
-            (old) => (old ? [...old, invoice] : [invoice])
-          );
-
-          get().clearOrders();
-          notify.success(
-            "Payment successful",
-            "The invoice was generated correctly."
-          );
-        } catch (error) {
-          console.error(error);
-          notify.error("Unable to process payment", getErrorMessage(error));
-        } finally {
-          useUIStore.getState().setLoading(false);
-        }
+        set({ invoices: [...get().invoices, invoice] });
+        get().clearOrders();
+        notify.success(
+          "Payment successful",
+          "The invoice was generated correctly."
+        );
       },
 
       clearOrders: () => set({ orders: [], customer: "unknown" }),
